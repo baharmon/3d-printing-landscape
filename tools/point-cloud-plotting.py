@@ -15,10 +15,11 @@ import pathlib
 import pyvista as pv
 
 # Set path
+root = pathlib.Path(__file__).parents[1].resolve()
 file = pathlib.Path("gaillardia-aristata-01.ply")
-directory = pathlib.Path("data")
-root = pathlib.Path(__file__).parent.resolve()
-data = root / file
+clouds = root / "clouds"
+images = root / "images"
+data = clouds / file
 
 # Set plot theme
 pv.set_plot_theme("document")
@@ -33,7 +34,7 @@ pv.plot(cloud, rgb=True, point_size=2, zoom=1.25)
 res = 4
 dimensions = 1000 * res
 size = 4 * res
-screenshot = root / file.with_suffix(".png")
+screenshot = images / file.with_suffix(".png")
 pl = pv.Plotter(
     notebook=False,
     off_screen=True,

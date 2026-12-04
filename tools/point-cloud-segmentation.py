@@ -18,9 +18,11 @@ import matplotlib.pyplot as plt
 import pyvista as pv
 
 # Set path
+root = pathlib.Path(__file__).parents[1].resolve()
 file = pathlib.Path("gaillardia-aristata-01.ply")
-root = pathlib.Path(__file__).parent.resolve()
-data = root / file
+clouds = root / "clouds"
+images = root / "images"
+data = clouds / file
 
 # Read point cloud
 cloud = o3d.io.read_point_cloud(data)
@@ -53,7 +55,7 @@ o3d.visualization.draw([cloud], show_skybox=False)
 res = 4
 dimensions = 1000 * res
 size = 5 * res
-screenshot = root / file.with_suffix(".png")
+screenshot = images / file.with_suffix(".png")
 pv.set_plot_theme("document")
 pl = pv.Plotter(
     window_size=(dimensions, dimensions),

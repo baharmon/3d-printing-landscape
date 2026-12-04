@@ -16,9 +16,10 @@ import numpy as np
 import open3d as o3d
 
 # Set path
+root = pathlib.Path(__file__).parents[1].resolve()
 file = pathlib.Path("gaillardia-aristata-01.ply")
-root = pathlib.Path(__file__).parent.resolve()
-data = root / file
+clouds = root / "clouds"
+data = clouds / file
 
 # Read point cloud
 cloud = o3d.io.read_point_cloud(data)

@@ -23,19 +23,21 @@ pv.set_jupyter_backend("static")
 # Set paths
 file = pathlib.Path("big-cypress.ply")
 root = pathlib.Path(__file__).parents[1].resolve()
-source = root / "clouds"
-source.mkdir(parents=True, exist_ok=True)
-prints = root / "prints"
-prints.mkdir(parents=True, exist_ok=True)
+clouds = root / "clouds"
+clouds.mkdir(parents=True, exist_ok=True)
+meshes = root / "meshes"
+meshes.mkdir(parents=True, exist_ok=True)
 images = root / "images"
-data = source / file
+images.mkdir(parents=True, exist_ok=True)
+data = clouds / file
 
 # Download dataset
-url = "https://osf.io/wjg36/download"
-try:
-    urllib.request.urlretrieve(url, data)
-except Exception as e:
-    print(f"Error downloading file: {e}")
+if not data.is_file():
+    url = "https://zenodo.org/records/24763424/files/big-cypress.ply?download=1"
+    try:
+        urllib.request.urlretrieve(url, data)
+    except Exception as e:
+        print(f"Error downloading file: {e}")
 
 # Read point cloud
 cloud = pv.read(data)
@@ -62,10 +64,22 @@ pl.view_yz(negative=True)
 pl.camera.zoom(1.45)
 pl.show(screenshot=screenshot)
 
+# Model base
+base = pv.Cylinder(
+    center=(0.0, 0.0, -0.3),
+    direction=(0, 0, 1),
+    radius=6.2,
+    height=0.4,
+    capping=True
+    )
+base = base.voxelize(spacing=0.01)
+base = pv.PolyData(base.points)
+cloud = cloud + base
+
 # Splat point cloud
 dimensions = (500, 500, 500)
 volume = cloud.gaussian_splatting(
-    radius=0.004,
+    radius=0.006,
     dimensions=dimensions,
     progress_bar=True
     )
@@ -73,12 +87,13 @@ volume = volume.threshold(0.01)
 
 # Extract mesh
 mesh = volume.extract_surface(algorithm=None)
+mesh.extract_largest(inplace=True)
 
 # Smooth mesh
 mesh = mesh.smooth_taubin(n_iter=50, pass_band=0.1)
 
 # Scale mesh
-factor = [50, 50, 50]
+factor = 5.71 # 1:175
 mesh = mesh.scale(factor)
 
 # Clean mesh
@@ -101,5 +116,5 @@ pl.camera.zoom(1.45)
 pl.show(screenshot=screenshot)
 
 # Export mesh
-export = prints / file.with_suffix(".3mf")
+export = meshes / file.with_suffix(".3mf")
 mesh.cad.to_3mf(export, units="mm")

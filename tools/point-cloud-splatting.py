@@ -17,9 +17,11 @@ import pyvista_cad
 import pymeshfix as mf
 
 # Set path
+root = pathlib.Path(__file__).parents[1].resolve()
 file = pathlib.Path("gaillardia-aristata-01.ply")
-root = pathlib.Path(__file__).parent.resolve()
-data = root / file
+clouds = root / "clouds"
+meshes = root / "meshes"
+data = clouds / file
 
 # Read
 cloud = pv.read(data)
@@ -64,5 +66,5 @@ pl.add_mesh(mesh, color="white")
 pl.show()
 
 # Export
-export = root / file.with_suffix(".3mf")
+export = meshes / file.with_suffix(".3mf")
 mesh.cad.to_3mf(export, units="mm")

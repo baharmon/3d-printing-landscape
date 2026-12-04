@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: 3D Printing Landscape
+message: >-
+  If you use this dataset, please cite it.
+type: dataset
+authors:
+  - given-names: Brendan
+    family-names: Harmon
+    email: brendan.harmon@gmail.com
+    affiliation: Louisiana State University
+    orcid: 'https://orcid.org/0000-0002-6218-9318'
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24763424
+abstract: >-
+  Supplemental material for the paper Dematerializing and Rematerializing Landscape.
+license: MIT
+version: 1.0.0
+date-released: '2026-12-02'

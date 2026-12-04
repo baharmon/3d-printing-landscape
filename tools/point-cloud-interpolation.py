@@ -16,9 +16,10 @@ import numpy as np
 import pyvista as pv
 
 # Set path
+root = pathlib.Path(__file__).parents[1].resolve()
 file = pathlib.Path("moss-02.ply")
-root = pathlib.Path(__file__).parent.resolve()
-data = root / file
+clouds = root / "clouds"
+data = clouds / file
 
 # Read
 cloud = pv.read(data)

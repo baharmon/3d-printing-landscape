@@ -17,9 +17,10 @@ import pyvista as pv
 import open3d as o3d
 
 # Set path
+root = pathlib.Path(__file__).parents[1].resolve()
 file = pathlib.Path("moss-02.ply")
-root = pathlib.Path(__file__).parent.resolve()
-data = root / file
+clouds = root / "clouds"
+data = clouds / file
 
 # Read
 cloud = o3d.io.read_point_cloud(data)
@@ -50,6 +51,6 @@ for p in parameters:
 o3d.visualization.draw_geometries([base])
 
 # Export
-export = root / "base.ply"
+export = clouds / "base.ply"
 o3d.io.write_point_cloud(export, base)
 o3d.io.write_point_cloud(export.with_suffix(".pcd"), base, compressed=True)

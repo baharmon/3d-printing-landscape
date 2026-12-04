@@ -6,14 +6,15 @@
 | ----------- | ------------- |
 | ![Point cloud](images/gaillardia-aristata-01.webp) | ![Manifold mesh](images/gaillardia-aristata-02.webp) |
 
-A collection of scripts and computational notebooks 
+A collection of scripts and notebooks 
 for 3D printing landscape released under the MIT license.
-Each script or notebook will download the necessary point clouds
-from the Open Science Framework [repository](https://osf.io/vr5xs).
-These point clouds and many more are included in the
-[Cloud Forest Library](https://doi.org/10.5281/zenodo.8194066) and
-[Atlas of Heritage Trees](https://doi.org/10.5281/zenodo.8353292)
-datasets under the Creative Commons Zero public domain dedication.
+The scripts can be used to reproduce the examples in the paper
+Dematerializing and Rematerializing Landscape. 
+Each script will download the necessary point clouds
+from this project's Zenodo [dataset](https://doi.org/10.5281/zenodo.24763424)
+and generate a manifold mesh for 3D printing.
+The prints were exhibited at
+[VISAP 2026](https://visap.net/2026/exhibition.html).
 
 ## Setup
 
@@ -59,6 +60,10 @@ pixi run jupyter lab notebooks/gaillardia-aristata.ipynb
     ├── images/
     │   ├── *.png
     │   └── *.webp
-    └── prints/
+    └── meshes/
         └── *.3mf
 ```
+
+## License
+
+This project is licensed under the MIT License.

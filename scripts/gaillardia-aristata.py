@@ -23,35 +23,34 @@ import pymeshfix as mf
 pv.set_jupyter_backend("static")
 
 # Set paths
-name = pathlib.Path("gaillardia-aristata")
 file = pathlib.Path("gaillardia-aristata-01.ply")
 root = pathlib.Path(__file__).parents[1].resolve()
 source = root / "clouds"
 source.mkdir(parents=True, exist_ok=True)
-prints = root / "prints"
-prints.mkdir(parents=True, exist_ok=True)
+meshes = root / "meshes"
+meshes.mkdir(parents=True, exist_ok=True)
 images = root / "images"
+images.mkdir(parents=True, exist_ok=True)
 data = source / file
 
 # Download dataset
-url = "https://osf.io/m2dk5/download"
-try:
-    urllib.request.urlretrieve(url, data)
-except Exception as e:
-    print(f"Error downloading file: {e}")
+if not data.is_file():
+    url = "https://zenodo.org/records/24763424/files/gaillardia-aristata-01.ply?download=1"
+    try:
+        urllib.request.urlretrieve(url, data)
+    except Exception as e:
+        print(f"Error downloading file: {e}")
 
 # Plot point cloud
 cloud = pv.read(data)
 res = 2
 dimensions = 1000 * res
 size = 5 * res
-screenshot = images / f"{name.stem}-01.png"
-pv.set_plot_theme("document")
+screenshot = images / f"{file.stem}-01.png"
 pl = pv.Plotter(
-    window_size=(dimensions, dimensions),
-    off_screen=True
+    off_screen=True,
+    window_size=(dimensions, dimensions)
     )
-pl.enable_eye_dome_lighting()
 pl.enable_eye_dome_lighting()
 pl.add_points(
     cloud,
@@ -111,6 +110,18 @@ cloud, i = cloud.remove_statistical_outlier(
 # Convert point cloud
 cloud = pv.PolyData(np.asarray(cloud.points))
 
+# Model base
+base = pv.Cylinder(
+    center=(0.0, 0.0, -0.008),
+    direction=(0, 0, 1),
+    radius=0.05,
+    height=0.006,
+    capping=True
+    )
+base = base.voxelize(spacing=0.0004)
+base = pv.PolyData(base.points)
+cloud = cloud + base
+
 # Splat point cloud
 dimensions = (800, 800, 800)
 volume = cloud.gaussian_splatting(
@@ -121,13 +132,14 @@ volume = cloud.gaussian_splatting(
 volume = volume.threshold(0.01)
 
 # Extract mesh
-mesh = volume.extract_surface(algorithm=None)
+mesh = volume.extract_surface(algorithm=None, progress_bar=True)
+mesh.extract_largest(inplace=True)
 
 # Smooth mesh
-mesh = mesh.smooth_taubin(n_iter=50, pass_band=0.1)
+mesh = mesh.smooth_taubin(n_iter=100, pass_band=0.01, progress_bar=True)
 
 # Scale mesh
-factor = [50, 50, 50]
+factor = 1000 # 1:1
 mesh = mesh.scale(factor)
 
 # Clean mesh
@@ -138,7 +150,7 @@ mesh = mesh.mesh
 # Plot mesh
 res = 2
 dimensions = 1000 * res
-screenshot = images / f"{name.stem}-02.png"
+screenshot = images / f"{file.stem}-02.png"
 pl = pv.Plotter(
     off_screen=True,
     window_size=(dimensions, dimensions)
@@ -150,5 +162,5 @@ pl.camera.zoom(1.4)
 pl.show(screenshot=screenshot)
 
 # Export mesh
-export = prints / name.with_suffix(".3mf")
+export = meshes / file.with_suffix(".3mf")
 mesh.cad.to_3mf(export, units="mm")
